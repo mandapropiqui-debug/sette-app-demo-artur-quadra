@@ -112,7 +112,12 @@ button.vid{color:var(--ink)}.pg{color:#0B1220;text-align:center}
 @keyframes gira{to{transform:rotate(360deg)}}.avg::before{animation:gira 9s linear infinite}
 @keyframes anda{from{transform:translateY(-3px)}to{transform:translateY(3px)}}.agora{animation:anda 4s ease-in-out infinite alternate}
 @keyframes riscos{from{opacity:0}}.relo svg{animation:riscos 1s both}
-.quique{transition:opacity .3s}.trd{transition:opacity .12s}
+.quique{transform-box:fill-box;transform-origin:center}
+/* sombras maiores e mais difusas atrás dos cartões de vidro */
+.vid{box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.1),0 14px 30px rgba(3,9,22,.5),0 40px 110px 10px rgba(3,9,22,.8)}
+.cena::after{background:linear-gradient(#060C17 0,rgba(6,12,23,.82) 12%,rgba(6,12,23,.08) 26%,rgba(6,12,23,0) 40%,rgba(6,12,23,.62) 60%,#060C17 82%)}
+/* cartão da próxima quadra: textos em branco */
+.heroi,.heroi .num,.heroi .rot,.heroi .ate,.heroi .esc,.heroi .esc span,.heroi .esc b{color:#fff}.heroi .go{background:#fff}.heroi .segs i{background:rgba(255,255,255,.22)}
 .parada .sc>*,.parada .segs i.a,.parada .sem i.a,.parada .anel .v,.parada .rk u::after,.parada .relo svg{animation:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* barra de abas fixa, com a lente que desliza */
@@ -164,6 +169,9 @@ button.vid{color:var(--ink)}.pg{color:#0B1220;text-align:center}
 .rsv .s.o{background:none;border-color:var(--fioap);color:var(--apag);font-weight:500}.rsv .s.o::after{display:none}.rsv .s.vz{visibility:hidden}
 .rsv .s.sel{background:var(--btn);border-color:var(--btn);color:var(--btnt)}
 .rvz{background:var(--card);border:1px solid var(--fior);border-radius:12px;padding:14px}.rvz b{display:block}.rvz small{color:var(--meiar)}
+/* quem vem depois de um cartão de vidro fica por cima da sombra dele */
+.sc>*,.fo>*{position:relative}
+#aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);border-radius:22px}
 
 </style>
 </head>
@@ -190,10 +198,12 @@ const cena = (cls, yFar, yNear, bola) => { const K = 1.7, SF = 1 / (1 + K), D = 
   const W = 5.485, S = 4.115, N = L / 2, SV = 6.4;
   const linhas = seg(-W, 0, W, 0) + seg(-W, L, W, L) + seg(-W, 0, -W, L) + seg(W, 0, W, L) + seg(-S, 0, -S, L) + seg(S, 0, S, L) + seg(-S, N - SV, S, N - SV) + seg(-S, N + SV, S, N + SV) + seg(0, N - SV, 0, N + SV) + seg(0, 0, 0, .35) + seg(0, L, 0, L - .35);
   let rede = ''; for (let i = 0; i <= 26; i++) { const u = -6.4 + 12.8 * i / 26; rede += `<line x1="${pt(u, N, 0).split(',')[0]}" y1="${pt(u, N, 0).split(',')[1]}" x2="${pt(u, N, 1).split(',')[0]}" y2="${pt(u, N, 1).split(',')[1]}"/>`; }
-  let tr = '', bl = ''; TRAJ = [];
-  if (bola) { const P = t => [2.6 - 4.6 * t, 1.5 + 18.6 * t, 9.2 * t * (1 - t)]; for (let i = 0; i <= 60; i++) { const t = i / 60, [u, v, h] = P(t), a = pr(u, v, h), g = pr(u, v, 0); TRAJ.push([a[0], a[1], a[2], g[0], g[1]]); } for (let i = 1; i < 30; i++) { const t = i / 30; const [u, v, h] = P(t), [x, y, sc] = pr(u, v, h); tr += `<circle class="trd" data-t="${t.toFixed(3)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.5 + 2.3 * sc).toFixed(2)}" opacity="${(.25 + t).toFixed(2)}"/>`; }
-    const [u, v, h] = P(.72), [x, y, sc] = pr(u, v, h), [gx, gy] = pr(u, v, 0), [ex, ey, es] = pr(-2, 20.1, 0);
-    bl = `<ellipse id="bsombra" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" rx="${(13 * sc).toFixed(1)}" ry="${(5 * sc).toFixed(1)}" fill="#000" opacity=".3"/><circle id="bhalo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(34 * sc).toFixed(1)}" fill="url(#brilho)"/><circle id="bbola" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(13 * sc).toFixed(1)}" fill="#FDF9F1"/><ellipse cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" rx="${(26 * es).toFixed(1)}" ry="${(9 * es).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8" class="quique"/><ellipse cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" rx="${(46 * es).toFixed(1)}" ry="${(16 * es).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1" opacity=".35" class="quique q2"/>`; }
+  let tr = '', bl = '';
+  TRAJ = [];
+  if (bola) { const LEGS = [[[2.4, -0.6, 1], [-2.2, 19, 0], 1.7, 46], [[-2.2, 19, 0], [-2.9, 24.8, 1.1], .8, 18], [[-2.9, 24.8, 1.1], [1.7, 4.6, 0], 1.7, 46], [[1.7, 4.6, 0], [2.4, -0.6, 1], .8, 18]];
+    LEGS.forEach(([a, b, H, n], li) => { for (let i = 0; i < n; i++) { const t = i / n, u = a[0] + (b[0] - a[0]) * t, v = a[1] + (b[1] - a[1]) * t, h = a[2] + (b[2] - a[2]) * t + 4 * H * t * (1 - t), p = pr(u, v, h), g = pr(u, v, 0); TRAJ.push([p[0], p[1], p[2], g[0], g[1], i === 0 && li % 2 ? li : 0]); } });
+    const qq = (u, v, id) => { const [x, y, sc] = pr(u, v, 0); return `<ellipse id="${id}" class="quique" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(30 * sc).toFixed(1)}" ry="${(10 * sc).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.8" opacity="0"/>`; };
+    bl = qq(-2.2, 19, 'q1') + qq(1.7, 4.6, 'q3') + `<ellipse id="bsombra" fill="#000" opacity=".3"/><g id="rastro" fill="#fff">${'<circle r="0"/>'.repeat(9)}</g><circle id="bhalo" fill="url(#brilho)"/><circle id="bbola" fill="#FDF9F1"/>`; }
   return `<div class="cena ${cls}"><svg viewBox="0 0 390 700"><defs>
 <linearGradient id="sb${cls}" x1="0" y1="${yFar}" x2="0" y2="${yNear}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#93462A"/><stop offset=".35" stop-color="#C56B48"/><stop offset="1" stop-color="#E08C68"/></linearGradient>
 <radialGradient id="luz${cls}" cx="50%" cy="46%" r="60%"><stop offset="0" stop-color="#FFD9C4" stop-opacity=".34"/><stop offset="1" stop-color="#FFD9C4" stop-opacity="0"/></radialGradient>
@@ -359,10 +369,12 @@ $('#nav').innerHTML = '<span class="lente" aria-hidden="true"></span>' + ABAS.ma
 function lente() { const b = $(`#nav button[data-v="${E.aba}"]`), l = $('.lente'); document.querySelectorAll('#nav button').forEach(x => { x.classList.toggle('on', x === b); if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   if (E.aba === 'reservar') { l.style.opacity = 0; return; } l.style.opacity = 1; l.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - 42}px)`; }
 function contar() { clearInterval(relogio); const el = $('#conta'); if (!el) return; let s = +el.dataset.s; const poe = () => { const x = Math.max(0, s); el.textContent = P(Math.floor(x / 3600)) + ':' + P(Math.floor(x / 60) % 60) + ':' + P(x % 60); }; poe(); relogio = setInterval(() => { if (!el.isConnected) return clearInterval(relogio); s--; poe(); }, 1000); }
-function bola() { cancelAnimationFrame(bolaRAF); const b = $('#bbola'); if (!b || !TRAJ.length) return; const h = $('#bhalo'), sb = $('#bsombra'), ds = [...document.querySelectorAll('.trd')], qs = [...document.querySelectorAll('.quique')];
-  const poe = t => { const p = TRAJ[Math.min(60, Math.round(t * 60))]; b.setAttribute('cx', p[0]); b.setAttribute('cy', p[1]); b.setAttribute('r', 13 * p[2]); h.setAttribute('cx', p[0]); h.setAttribute('cy', p[1]); h.setAttribute('r', 34 * p[2]); sb.setAttribute('cx', p[3]); sb.setAttribute('cy', p[4]); sb.setAttribute('rx', 13 * p[2]); sb.setAttribute('ry', 5 * p[2]); ds.forEach(d => { d.style.opacity = +d.dataset.t <= t ? '' : 0; }); qs.forEach(q => { q.style.opacity = t >= 1 ? '' : 0; }); };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return poe(.72);
-  let t0 = null; const passo = ts => { if (!b.isConnected) return; if (t0 === null) t0 = ts; const e = (ts - t0) % 5600; poe(Math.min(1, e / 1500)); bolaRAF = requestAnimationFrame(passo); }; bolaRAF = requestAnimationFrame(passo); }
+function bola() { cancelAnimationFrame(bolaRAF); const b = $('#bbola'); if (!b || !TRAJ.length) return; const h = $('#bhalo'), sb = $('#bsombra'), rs = [...$('#rastro').children], N = TRAJ.length, PASSO = 21;
+  const poe = k => { const p = TRAJ[k]; b.setAttribute('cx', p[0]); b.setAttribute('cy', p[1]); b.setAttribute('r', 13 * p[2]); h.setAttribute('cx', p[0]); h.setAttribute('cy', p[1]); h.setAttribute('r', 34 * p[2]); sb.setAttribute('cx', p[3]); sb.setAttribute('cy', p[4]); sb.setAttribute('rx', 13 * p[2]); sb.setAttribute('ry', 5 * p[2]);
+    rs.forEach((c, j) => { const q = TRAJ[(k - (j + 1) * 2 + N * 4) % N]; c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]); c.setAttribute('r', Math.max(.4, 6 * q[2] * (1 - j / 10))); c.setAttribute('opacity', (.55 * (1 - j / 9)).toFixed(2)); }); };
+  const quica = n => { const q = $('#q' + n); if (q && q.animate) q.animate([{ opacity: .95, transform: 'scale(.5)' }, { opacity: 0, transform: 'scale(2)' }], { duration: 750, easing: 'ease-out' }); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return poe(30);
+  let t0 = null, ant = -1; const passo = ts => { if (!b.isConnected) return; if (t0 === null) t0 = ts; const k = Math.floor((ts - t0) / PASSO) % N; if (k !== ant) { for (let x = (ant + 1) % N, n = 0; n < 6; x = (x + 1) % N, n++) { if (TRAJ[x][5]) quica(TRAJ[x][5]); if (x === k) break; } poe(k); ant = k; } bolaRAF = requestAnimationFrame(passo); }; bolaRAF = requestAnimationFrame(passo); }
 function sobem() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('#tela [data-n]').forEach(el => { const fim = +el.dataset.n, t0 = performance.now(); const passo = t => { const k = Math.min(1, (t - t0) / 800); el.textContent = Math.round(fim * (1 - Math.pow(1 - k, 3))); if (k < 1 && el.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }); }
 function render() {
   const chave = E.aba + '|' + E.tAba + '|' + E.rkEsp, nova = chave !== vista, tela = $('#tela'); vista = chave;
